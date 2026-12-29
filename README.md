@@ -1,3 +1,5 @@
+For *The Price of Naming Evidence in Private Top-k Audits*, see [the worked example and reproduction instructions in `audits/`](audits/).
+
 # Certifying Selected Answers and Their Conditional Citations
 
 This research artifact covers 135 ConditionalQA development questions, 1,116 training questions evaluated on held-out sources, and a transfer test on 300 SciFact claims. It checks which replies are selected, which lines are attached, and how many verifier scores must be observed. The verifier scores and priorities are fixed. You can run all commands offline on a CPU with Python 3.12 and the standard library.
