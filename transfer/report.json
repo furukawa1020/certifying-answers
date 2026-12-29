@@ -1,0 +1,77 @@
+{
+  "n": 300,
+  "k": 240,
+  "pairs": 3106,
+  "threshold": 0.5,
+  "output_sha256": "c93e02db55c5f63839b5cf4be5818d88088d6f4fd93d1f0aca3c2be8a4aa620d",
+  "joint_log": {
+    "lower": 2469,
+    "upper": 2469,
+    "checks": 2682
+  },
+  "selected_sentences": 2409,
+  "methods": {
+    "Full": {
+      "checks": 3106,
+      "tokens": 167088,
+      "matches_full": true
+    },
+    "Cap": {
+      "checks": 3106,
+      "tokens": 167088,
+      "matches_full": true
+    },
+    "Repair": {
+      "checks": 3106,
+      "tokens": 167088,
+      "matches_full": true
+    },
+    "Joint": {
+      "checks": 2682,
+      "tokens": 145402,
+      "matches_full": true
+    },
+    "Price": {
+      "checks": 2684,
+      "tokens": 145024,
+      "matches_full": true
+    },
+    "CAS midpoint": {
+      "checks": 2716,
+      "tokens": 147602,
+      "matches_full": true
+    },
+    "Row": {
+      "checks": 3106,
+      "tokens": 167088,
+      "matches_full": true
+    },
+    "Opt": {
+      "checks": 2469,
+      "tokens": 134252,
+      "matches_full": true
+    }
+  },
+  "selected_diagnostics": {
+    "claims": 240,
+    "claims_with_annotated_contradiction": 39,
+    "claims_missing_any_annotated_sentence": 25,
+    "claims_missing_all_annotated_sentences": 18,
+    "annotated_sentences": 73,
+    "annotated_sentences_cited": 34,
+    "annotated_sentences_missed": 39,
+    "extra_sentences_cited": 405,
+    "sentences_cited": 439
+  },
+  "all_sentence_diagnostics": {
+    "claims": 300,
+    "claims_with_annotated_contradiction": 64,
+    "claims_missing_any_annotated_sentence": 32,
+    "claims_missing_all_annotated_sentences": 21,
+    "annotated_sentences": 131,
+    "annotated_sentences_cited": 83,
+    "annotated_sentences_missed": 48,
+    "extra_sentences_cited": 745,
+    "sentences_cited": 828
+  }
+}
