@@ -2,6 +2,21 @@
 
 This research artifact covers 135 ConditionalQA development questions, 1,116 training questions evaluated on held-out sources, and a transfer test on 300 SciFact claims. It checks which replies are selected, which lines are attached, and how many verifier scores must be observed. The verifier scores and priorities are fixed. You can run all commands offline on a CPU with Python 3.12 and the standard library.
 
+## What can a reader verify?
+
+| Paper result | Evidence and command from this directory |
+|---|---|
+| Minimum of 277 for 108 LM replies, Section 7.3 | `python -B check.py` uses only the disclosed checks and the policy. |
+| Exact algorithms and finite checks, Section 7.1 | [Enumeration guide](theory/README.md) and `python -B theory/check_all.py`. |
+| Theorem 6, Nearest, Table 6 and Appendix D | [Audit code](theory/checks.py) and `python -B theory/audit.py`. |
+| Tables 1 and 4, grouped requests, List and CAS-PG-T | [Comparison guide](comparisons/README.md) and `python -B comparisons/verify.py`. |
+| Random, Table 1 and Appendix C | [800 individual trials](comparisons/seeds.csv) and [costs and ranges](comparisons/costs.csv). |
+| Table 7 and Appendix D | [CPU records](comparisons/timings.json), verified arithmetically by the comparison script. |
+| Table 3 and Appendix E | [Four training folds](extended/README.md) and [attachment control](extended/results/attachments.csv). |
+| Section 7.5 and Section 8.2 | [SciFact replay](transfer/README.md). |
+
+These are numerical replays of the published checks, with the original order and scores. They do not rerun retrieval, model fitting, decoding or hardware benchmarks. Full timing records here describe specific CPU runs. No GPU performance is inferred. The [earlier artifact](https://github.com/furukawa1020/certifying-answers/tree/5ad809017124e45cdf7544d98e9503d6596187fb) contains the original 35 files before the comparison and audit scripts were added.
+
 ## Quick start
 
 From the directory containing this file, run the following with Python assertions enabled.
@@ -10,6 +25,9 @@ From the directory containing this file, run the following with Python assertion
 python -B check.py
 python -B replay.py
 python -B -m unittest -v
+python -B comparisons/verify.py
+python -B theory/audit.py
+python -B theory/check_all.py
 python -B extended/replay.py --verify
 python -B extended/attachments.py
 python -B transfer/replay.py
@@ -22,6 +40,8 @@ python -B transfer/replay.py
 - [The source-fold replay](extended/README.md) reconstructs the calibration cutoffs and all outputs for the 14,407 new Qwen pairs. It compares the numerical results against three bundled CSV files.
 - [The SciFact replay](transfer/README.md) tests the stopping rule with no fitted screening advantage. Every sentence has cap one. Joint observes 2,682 of 3,106 pairs, while its own log establishes a minimum of 2,469. Changing the order among tied caps changes the cost. All exact methods agree on the 240 selected claims and their attached sentences.
 
+The two audit questions differ. After 244 CE checks the output is fixed, yet its minimum could be anywhere from 236 to 239 checks. Inspecting one more score establishes 239. That observation helps prove minimality even though the final certificate omits it.
+
 ## Main results
 
 | Workload | Selected | Full | Repair | Joint | Price | Minimum |
@@ -29,6 +49,8 @@ python -B transfer/replay.py
 | ConditionalQA, development, LM | 108 of 135 | 1,883 | 384 | 277 | 304 | 277 |
 | ConditionalQA, source folds, screened 90% target | 892 of 1,116 | 14,407 | 9,239 | 7,428 | 7,454 | 7,384 |
 | SciFact, all caps equal to one | 240 of 300 | 3,106 | 3,106 | 2,682 | 2,684 | 2,469 |
+
+At the main LM quota Joint ties our CAS midpoint implementation. CAS-PG-T and the offline selection-first certificate cost 278 checks each. The saving relative to 384 is against Repair. On SciFact the 34-check difference from CAS midpoint is due to the order of tied caps.
 
 Each cost is a count of isolated line or sentence checks. The two ConditionalQA tasks use different pools and reply generators. In the source-fold task, the screened rule cited 120 of 137 retrieved required lines but only 120 of 448 required lines overall. There were 5,596 extra citations and three exact matches. See the numerical controls in extended/results/pooled.csv. Reducing checks preserves the chosen rule's mistakes.
 
@@ -73,8 +95,12 @@ At 108 selected replies, the corresponding recovery was nine eligible and two ci
 - `log.json` gives triples of reply index, candidate position and observed score. Both indices start at zero. `selected.json` gives the expected reply IDs and citation sets.
 - `scores.json` is in the same order. `lm` and `ce` are the final line scores. `ce_low` lists positions with CE threshold 0.01 instead of 0.05. `yes` lists positions where the LM preferred Yes before multiplying by the cap. `required` lists annotated document line numbers, including those outside the pool.
 - `methods.py` implements the checking strategies. `optimal.py` computes certificates and tests sufficiency. The replay checks both decisions against exhaustive scoring for Repair, Joint and Price.
-- This release is for numerical replay and verification. It contains no question text, answer text, prompts, weights or private training records. It does not run model inference, reproduce wall-clock timings or evaluate answer wording.
+- This release is for numerical replay and verification. It contains no question text, answer text, prompts, weights or private training records. It does not run model inference, regenerate wall-clock measurements or evaluate answer wording.
+
+## License
+
+The [MIT License](LICENSE) applies to the original Python source code in this repository. Data files, derived annotations and numerical records retain the terms below and in the corresponding subdirectories. The MIT license does not extend to those materials, upstream datasets or models.
 
 ## Data provenance
 
-The numerical tables at the root and in extended/ derive from [ConditionalQA version 1.0](https://github.com/haitian-sun/ConditionalQA/tree/77bd295952daf415548b3244db10880d3d55cfe0/v1_0) by Haitian Sun, William Cohen and Ruslan Salakhutdinov. See [ConditionalQA, ACL 2022](https://aclanthology.org/2022.acl-long.253/) and the [dataset page](https://haitian-sun.github.io/conditionalqa/). The derived ConditionalQA data are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The authors request [NLP research use](https://github.com/haitian-sun/ConditionalQA#disclaimer). Changes include filtering to single-answer binary items in the development and training splits, deduplicating lines, converting condition annotations to line indices and adding model scores and log entries. See [the transfer study](transfer/README.md) for separate attribution and licensing of SciFact and its derived annotations. No model files or source texts are included.
+The numerical tables at the root and in `extended/`, `comparisons/` and `theory/` derive from [ConditionalQA version 1.0](https://github.com/haitian-sun/ConditionalQA/tree/77bd295952daf415548b3244db10880d3d55cfe0/v1_0) by Haitian Sun, William Cohen and Ruslan Salakhutdinov. See [ConditionalQA, ACL 2022](https://aclanthology.org/2022.acl-long.253/) and the [dataset page](https://haitian-sun.github.io/conditionalqa/). The derived ConditionalQA data are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The authors request [NLP research use](https://github.com/haitian-sun/ConditionalQA#disclaimer). Changes include filtering to single-answer binary items in the development and training splits, deduplicating lines, converting condition annotations to line indices and adding model scores, token counts, correctness flags, candidate indices, seed summaries, audit counts and log entries. See [the transfer study](transfer/README.md) for separate attribution and licensing of SciFact and its derived annotations. No model files or source texts are included.

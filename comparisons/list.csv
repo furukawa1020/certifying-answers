@@ -1,0 +1,5 @@
+k,common_ids,replacements,changed_citation_sets,exact_rows,point_groups,point_min,list_groups,list_min,list_group_tokens,list_group_labels,list_full_tokens,list_full_labels,common_point_strict,common_list_strict
+54,51,3,14,37,63,63,59,59,23850,823,56355,1883,14,16
+81,80,1,25,55,77,77,73,73,29604,1013,56355,1883,24,28
+108,105,3,40,65,97,97,97,97,39707,1342,56355,1883,26,33
+135,135,0,58,77,118,118,118,118,49103,1644,56355,1883,33,40
